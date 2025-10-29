@@ -132,25 +132,25 @@ export default function Header() {
                     onMouseEnter={() => isHydrated && setIsServicesDropdownOpen(true)}
                     onMouseLeave={() => isHydrated && setIsServicesDropdownOpen(false)}
                   >
-                    <Link href="/services#product-source" className="block px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-primary hover:to-secondary hover:text-white transition-all duration-300 text-sm hover:translate-x-1">
+                    <Link href="/services/product-source" className="block px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-primary hover:to-secondary hover:text-white transition-all duration-300 text-sm hover:translate-x-1">
                       Product Source
                     </Link>
-                    <Link href="/services#logistic" className="block px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-primary hover:to-secondary hover:text-white transition-all duration-300 text-sm hover:translate-x-1">
+                    <Link href="/services/logistic" className="block px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-primary hover:to-secondary hover:text-white transition-all duration-300 text-sm hover:translate-x-1">
                       Logistic
                     </Link>
-                    <Link href="/services#international-freight-forward" className="block px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-primary hover:to-secondary hover:text-white transition-all duration-300 text-sm hover:translate-x-1">
+                    <Link href="/services/international-freight-forward" className="block px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-primary hover:to-secondary hover:text-white transition-all duration-300 text-sm hover:translate-x-1">
                       International Freight Forward
                     </Link>
-                    <Link href="/services#warehouse" className="block px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-primary hover:to-secondary hover:text-white transition-all duration-300 text-sm hover:translate-x-1">
+                    <Link href="/services/warehouse" className="block px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-primary hover:to-secondary hover:text-white transition-all duration-300 text-sm hover:translate-x-1">
                       Warehouse
                     </Link>
-                    <Link href="/services#custom-clear" className="block px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-primary hover:to-secondary hover:text-white transition-all duration-300 text-sm hover:translate-x-1">
+                    <Link href="/services/custom-clear" className="block px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-primary hover:to-secondary hover:text-white transition-all duration-300 text-sm hover:translate-x-1">
                       Custom Clear
                     </Link>
-                    <Link href="/services#door-to-door" className="block px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-primary hover:to-secondary hover:text-white transition-all duration-300 text-sm hover:translate-x-1">
+                    <Link href="/services/door-to-door" className="block px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-primary hover:to-secondary hover:text-white transition-all duration-300 text-sm hover:translate-x-1">
                       Door to Door Service
                     </Link>
-                    <Link href="/services#lartas-fasilitas" className="block px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-primary hover:to-secondary hover:text-white transition-all duration-300 text-sm hover:translate-x-1">
+                    <Link href="/services/lartas-fasilitas" className="block px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-primary hover:to-secondary hover:text-white transition-all duration-300 text-sm hover:translate-x-1">
                       Lartas & Fasilitas
                     </Link>
                   </div>
@@ -212,25 +212,25 @@ export default function Header() {
 
                   {isServicesDropdownOpen && (
                     <div className="ml-4 mt-2 space-y-1">
-                      <Link href="/services#product-source" className="block px-4 py-2 text-secondary hover:text-primary text-sm transition-all duration-300 hover:translate-x-2 hover:bg-gray-50 rounded-lg">
+                      <Link href="/services/product-source" className="block px-4 py-2 text-secondary hover:text-primary text-sm transition-all duration-300 hover:translate-x-2 hover:bg-gray-50 rounded-lg">
                         Product Source
                       </Link>
-                      <Link href="/services#logistic" className="block px-4 py-2 text-secondary hover:text-primary text-sm transition-all duration-300 hover:translate-x-2 hover:bg-gray-50 rounded-lg">
+                      <Link href="/services/logistic" className="block px-4 py-2 text-secondary hover:text-primary text-sm transition-all duration-300 hover:translate-x-2 hover:bg-gray-50 rounded-lg">
                         Logistic
                       </Link>
-                      <Link href="/services#international-freight-forward" className="block px-4 py-2 text-secondary hover:text-primary text-sm transition-all duration-300 hover:translate-x-2 hover:bg-gray-50 rounded-lg">
+                      <Link href="/services/international-freight-forward" className="block px-4 py-2 text-secondary hover:text-primary text-sm transition-all duration-300 hover:translate-x-2 hover:bg-gray-50 rounded-lg">
                         International Freight Forward
                       </Link>
-                      <Link href="/services#warehouse" className="block px-4 py-2 text-secondary hover:text-primary text-sm transition-all duration-300 hover:translate-x-2 hover:bg-gray-50 rounded-lg">
+                      <Link href="/services/warehouse" className="block px-4 py-2 text-secondary hover:text-primary text-sm transition-all duration-300 hover:translate-x-2 hover:bg-gray-50 rounded-lg">
                         Warehouse
                       </Link>
-                      <Link href="/services#custom-clear" className="block px-4 py-2 text-secondary hover:text-primary text-sm transition-all duration-300 hover:translate-x-2 hover:bg-gray-50 rounded-lg">
+                      <Link href="/services/custom-clear" className="block px-4 py-2 text-secondary hover:text-primary text-sm transition-all duration-300 hover:translate-x-2 hover:bg-gray-50 rounded-lg">
                         Custom Clear
                       </Link>
-                      <Link href="/services#door-to-door" className="block px-4 py-2 text-secondary hover:text-primary text-sm transition-all duration-300 hover:translate-x-2 hover:bg-gray-50 rounded-lg">
+                      <Link href="/services/door-to-door" className="block px-4 py-2 text-secondary hover:text-primary text-sm transition-all duration-300 hover:translate-x-2 hover:bg-gray-50 rounded-lg">
                         Door to Door Service
                       </Link>
-                      <Link href="/services#lartas-fasilitas" className="block px-4 py-2 text-secondary hover:text-primary text-sm transition-all duration-300 hover:translate-x-2 hover:bg-gray-50 rounded-lg">
+                      <Link href="/services/lartas-fasilitas" className="block px-4 py-2 text-secondary hover:text-primary text-sm transition-all duration-300 hover:translate-x-2 hover:bg-gray-50 rounded-lg">
                         Lartas & Fasilitas
                       </Link>
                     </div>

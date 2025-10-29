@@ -8,6 +8,7 @@ import { Navigation, Pagination } from "swiper/modules"
 import "swiper/css"
 import "swiper/css/navigation"
 import "swiper/css/pagination"
+import Link from 'next/link'
 
 export default function Services() {
   const services = useMemo(
@@ -114,23 +115,28 @@ export default function Services() {
                   <div
                     className="bg-white rounded-2xl shadow-lg overflow-hidden transition-all duration-300 hover:scale-105 hover:shadow-2xl"
                   >
-                    <div className="h-52 md:h-64 overflow-hidden">
-                      <Image
-                        src={service.image}
-                        alt={service.title}
-                        width={400}
-                        height={300}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                    </div>
-                    <div className="p-6 flex flex-col h-[270px]">
-                      <h3 className="text-xl font-bold text-primary mb-3 text-center">
-                        {service.title}
-                      </h3>
-                      <p className="text-gray-600 leading-relaxed text-center flex-grow text-sm">
-                        {service.description}
-                      </p>
-                    </div>
+                    <Link href={`/services/${service.key}`} className="block">
+                      <div className="h-52 md:h-64 overflow-hidden">
+                        <Image
+                          src={service.image}
+                          alt={service.title}
+                          width={400}
+                          height={300}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                      </div>
+                      <div className="p-6 flex flex-col h-[270px]">
+                        <h3 className="text-xl font-bold text-primary mb-3 text-center">
+                          {service.title}
+                        </h3>
+                        <p className="text-gray-600 leading-relaxed text-center flex-grow text-sm">
+                          {service.description}
+                        </p>
+                        <div className="mt-4 text-center">
+                          <span className="inline-block text-secondary font-semibold hover:text-primary transition">Lihat Detail →</span>
+                        </div>
+                      </div>
+                    </Link>
                   </div>
                 </div>
               </Reveal>
