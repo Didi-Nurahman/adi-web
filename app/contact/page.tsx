@@ -1,10 +1,14 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Metadata } from 'next'
+import Image from 'next/image'
+import Link from 'next/link'
+import Reveal from '@/components/ui/Reveal'
 import MainLayout from '@/components/layouts/MainLayout'
 
 export default function ContactPage() {
+  const [scrollY, setScrollY] = useState(0)
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -13,6 +17,12 @@ export default function ContactPage() {
     service: '',
     message: ''
   })
+
+  useEffect(() => {
+    const handleScroll = () => setScrollY(window.scrollY)
+    window.addEventListener('scroll', handleScroll)
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -31,20 +41,70 @@ export default function ContactPage() {
   return (
     <MainLayout>
       <div>
-        {/* Hero Section */}
-        <section className="bg-primary text-white py-20">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h1 className="text-4xl md:text-5xl font-bold mb-6">
-              Hubungi Kami
-            </h1>
-            <p className="text-xl text-primary-100 max-w-3xl mx-auto">
-              Siap membantu kebutuhan logistik Anda. Tim kami siap memberikan solusi terbaik untuk bisnis Anda.
-            </p>
+        {/* Hero Section - 3/4 height of homepage */}
+        <section data-section="hero" className="relative h-[75vh] flex items-center justify-center overflow-hidden">
+          {/* Animated Background */}
+          <div className="absolute inset-0 z-0">
+            <Image
+              src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1200&q=80"
+              alt="Contact Us"
+              fill
+              style={{
+                transform: `translateY(${scrollY * 0.5}px) scale(${1 + scrollY * 0.0002})`
+              }}
+              priority
+              sizes="100vw"
+            />
+            {/* Gradient Overlay */}
+            <div className="absolute inset-0 bg-gradient-to-br from-black/60 via-black/50 to-black/70"></div>
+          </div>
+
+          {/* Content with Smooth Animations */}
+          <div className="relative z-10 text-center text-white px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+            <Reveal>
+              <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold mb-6 leading-tight">
+                Hubungi Kami
+              </h1>
+            </Reveal>
+            <Reveal delayMs={120}>
+              <p className="text-sm sm:text-md md:text-lg lg:text-xl mb-8 text-gray-200 max-w-3xl mx-auto leading-relaxed">
+                Siap membantu kebutuhan logistik Anda. Tim kami siap memberikan solusi terbaik untuk bisnis Anda.
+              </p>
+            </Reveal>
+            <Reveal delayMs={220}>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                <Link
+                  href="tel:+622155558888"
+                  className="inline-block bg-secondary hover:bg-primary text-white font-semibold py-4 px-8 rounded-lg text-lg transition-all duration-300 transform hover:scale-105 shadow-lg"
+                >
+                  Telepon Sekarang
+                </Link>
+                <Link
+                  href="#contact-form"
+                  className="inline-block border-2 border-white text-white hover:bg-white hover:text-primary font-semibold py-4 px-8 rounded-lg text-lg transition-all duration-300 transform hover:scale-105 backdrop-blur-sm"
+                >
+                  <span className="flex items-center gap-2">
+                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
+                      <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
+                    </svg>
+                    Kirim Pesan
+                  </span>
+                </Link>
+              </div>
+            </Reveal>
+          </div>
+
+          {/* Scroll Indicator */}
+          <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
+            <div className="w-6 h-10 border-2 border-white/50 rounded-full flex justify-center">
+              <div className="w-1 h-3 bg-white/50 rounded-full mt-2 animate-pulse"></div>
+            </div>
           </div>
         </section>
 
         {/* Contact Form & Info */}
-        <section className="py-16 bg-gray-50">
+        <section id="contact-form" className="py-16 bg-gray-50">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
               {/* Contact Form */}

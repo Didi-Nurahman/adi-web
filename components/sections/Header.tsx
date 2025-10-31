@@ -1,24 +1,49 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { usePathname } from 'next/navigation'
 import Link from 'next/link'
 
 export default function Header() {
+  const pathname = usePathname()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isServicesDropdownOpen, setIsServicesDropdownOpen] = useState(false)
   const [isHydrated, setIsHydrated] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
 
+  // Check if we're on login page or tracking page
+  const isLoginPage = pathname === '/login'
+  const isTrackingPage = pathname === '/tracking'
+
+  // Check if user is authenticated (only on tracking page)
+  const [isAuthenticated, setIsAuthenticated] = useState(false)
+
   // Fix hydration issues and ensure navbar is centered immediately
   useEffect(() => {
     setIsHydrated(true)
-  }, [])
+
+    // Check authentication status on tracking page
+    if (isTrackingPage) {
+      const checkAuth = async () => {
+        try {
+          const response = await fetch('/api/auth/verify', {
+            method: 'GET',
+            credentials: 'include'
+          })
+          setIsAuthenticated(response.ok)
+        } catch (error) {
+          setIsAuthenticated(false)
+        }
+      }
+      checkAuth()
+    }
+  }, [isTrackingPage])
 
   // Remove imperative DOM style hacks; centering handled by CSS class
 
-  // Handle scroll effect for navbar color change
+  // Handle scroll effect for navbar color change (only on non-login and non-tracking pages)
   useEffect(() => {
-    if (!isHydrated) return
+    if (!isHydrated || isLoginPage || isTrackingPage) return
 
     const handleScroll = () => {
       const heroSection = document.querySelector('[data-section="hero"]') as HTMLElement
@@ -32,12 +57,26 @@ export default function Header() {
     handleScroll() // Check initial state
 
     return () => window.removeEventListener('scroll', handleScroll)
-  }, [isHydrated])
+  }, [isHydrated, isLoginPage])
 
   // Close dropdown when clicking outside
   const handleServicesClick = () => {
     if (isHydrated) {
       setIsServicesDropdownOpen(!isServicesDropdownOpen)
+    }
+  }
+
+  // Handle logout
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/auth/logout', {
+        method: 'POST',
+        credentials: 'include'
+      })
+      window.location.href = '/login'
+    } catch (error) {
+      console.error('Logout error:', error)
+      window.location.href = '/login'
     }
   }
 
@@ -74,8 +113,8 @@ export default function Header() {
                 <Link href="/blog" className="text-gray-300 px-4 py-2 rounded-full text-sm font-medium">
                   Blog
                 </Link>
-                <Link href="/blog" className="bg-gradient-to-r from-secondary to-red-600 text-white px-4 py-2 rounded-full text-sm font-medium">
-                  Login
+                <Link href="/login" className="bg-gradient-to-r from-secondary to-red-600 text-white px-4 py-2 rounded-full text-sm font-medium">
+                Login
                 </Link>
               </div>
             </nav>
@@ -96,11 +135,11 @@ export default function Header() {
 
   return (
     <header className="navbar-centered opacity-100 transition-opacity duration-300 will-change-transform">
-      <div className={`transition-all duration-500 ease-in-out ${isScrolled ? 'bg-white/95 text-secondary shadow-2xl border border-gray-200' : 'bg-white/10 text-white shadow-2xl border border-white/20'} rounded-full px-8 py-4 backdrop-blur-md hover:shadow-3xl hover:scale-[1.02] ${isScrolled ? 'hover:border-gray-300' : 'hover:bg-white/15 hover:border-white/30'}`}>
+      <div className={`transition-all duration-500 ease-in-out ${(isLoginPage || isTrackingPage) ? 'bg-white/95 text-secondary shadow-2xl border border-gray-200' : isScrolled ? 'bg-white/95 text-secondary shadow-2xl border border-gray-200' : 'bg-white/10 text-white shadow-2xl border border-white/20'} rounded-full px-8 py-4 backdrop-blur-md hover:shadow-3xl hover:scale-[1.02] ${(isLoginPage || isTrackingPage) ? 'hover:border-gray-300' : isScrolled ? 'hover:border-gray-300' : 'hover:bg-white/15 hover:border-white/30'}`}>
         <div className="flex justify-between items-center">
           {/* Logo */}
           <div className="flex items-center">
-            <Link href="/" className={`text-xl font-bold transition-all duration-300 hover:scale-105 hover:drop-shadow-lg ${isScrolled ? 'text-secondary hover:text-primary' : 'text-white hover:text-secondary'}`}>
+            <Link href="/" className={`text-xl font-bold transition-all duration-300 hover:scale-105 hover:drop-shadow-lg ${(isLoginPage || isTrackingPage) ? 'text-secondary hover:text-primary' : isScrolled ? 'text-secondary hover:text-primary' : 'text-white hover:text-secondary'}`}>
               Adi Pragata
             </Link>
           </div>
@@ -108,7 +147,7 @@ export default function Header() {
           {/* Desktop Navigation */}
           <nav className="hidden md:block">
             <div className="flex items-center space-x-6">
-              <Link href="/" className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 hover:shadow-lg hover:scale-105 ${isScrolled ? 'text-secondary hover:text-primary hover:bg-gray-50' : 'text-gray-300 hover:text-secondary hover:bg-white/20'}`}>
+              <Link href="/" className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 hover:shadow-lg hover:scale-105 ${(isLoginPage || isTrackingPage) ? 'text-secondary hover:text-primary hover:bg-gray-50' : isScrolled ? 'text-secondary hover:text-primary hover:bg-gray-50' : 'text-gray-300 hover:text-secondary hover:bg-white/20'}`}>
                 Beranda
               </Link>
 
@@ -117,7 +156,7 @@ export default function Header() {
                 <button
                   onMouseEnter={() => isHydrated && setIsServicesDropdownOpen(true)}
                   onClick={handleServicesClick}
-                  className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 hover:shadow-lg hover:scale-105 flex items-center ${isScrolled ? 'text-secondary hover:text-primary hover:bg-gray-50' : 'text-gray-300 hover:text-secondary hover:bg-white/20'}`}
+                  className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 hover:shadow-lg hover:scale-105 flex items-center ${(isLoginPage || isTrackingPage) ? 'text-secondary hover:text-primary hover:bg-gray-50' : isScrolled ? 'text-secondary hover:text-primary hover:bg-gray-50' : 'text-gray-300 hover:text-secondary hover:bg-white/20'}`}
                 >
                   Layanan Kami
                   <svg className="ml-1 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -157,18 +196,27 @@ export default function Header() {
                 )}
               </div>
 
-              <Link href="/contact" className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 hover:shadow-lg hover:scale-105 ${isScrolled ? 'text-secondary hover:text-primary hover:bg-gray-50' : 'text-gray-300 hover:text-secondary hover:bg-white/20'}`}>
+              <Link href="/contact" className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 hover:shadow-lg hover:scale-105 ${(isLoginPage || isTrackingPage) ? 'text-secondary hover:text-primary hover:bg-gray-50' : isScrolled ? 'text-secondary hover:text-primary hover:bg-gray-50' : 'text-gray-300 hover:text-secondary hover:bg-white/20'}`}>
                 Hubungi Kami
               </Link>
-              <Link href="/blog" className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 hover:shadow-lg hover:scale-105 ${isScrolled ? 'text-secondary hover:text-primary hover:bg-gray-50' : 'text-gray-300 hover:text-secondary hover:bg-white/20'}`}>
+              <Link href="/blog" className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 hover:shadow-lg hover:scale-105 ${(isLoginPage || isTrackingPage) ? 'text-secondary hover:text-primary hover:bg-gray-50' : isScrolled ? 'text-secondary hover:text-primary hover:bg-gray-50' : 'text-gray-300 hover:text-secondary hover:bg-white/20'}`}>
                 Blog
               </Link>
-              <Link
-                  href="/blog"
-                  className="bg-gradient-to-r from-secondary to-red-600 text-white px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 hover:from-red-600 hover:to-secondary hover:shadow-lg hover:scale-105 hover:shadow-secondary/50"
-              >
-                  Login
-              </Link>
+              {isTrackingPage && isAuthenticated ? (
+                <button
+                  onClick={handleLogout}
+                  className="bg-gradient-to-r from-red-600 to-red-700 text-white px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 hover:from-red-700 hover:to-red-800 hover:shadow-lg hover:scale-105 hover:shadow-red-500/50"
+                >
+                  Logout
+                </button>
+              ) : (
+               <Link
+                 href="/login"
+                 className="bg-gradient-to-r from-secondary to-red-600 text-white px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 hover:from-red-600 hover:to-secondary hover:shadow-lg hover:scale-105 hover:shadow-secondary/50"
+               >
+                 Login
+               </Link>
+              )}
             </div>
           </nav>
 
@@ -176,7 +224,7 @@ export default function Header() {
           <div className="md:hidden">
             <button
               onClick={() => isHydrated && setIsMenuOpen(!isMenuOpen)}
-              className={`focus:outline-none p-2 rounded-full transition-all duration-300 hover:shadow-lg hover:scale-110 ${isScrolled ? 'text-secondary hover:text-primary hover:bg-gray-50' : 'text-white hover:text-secondary hover:bg-white/20'}`}
+              className={`focus:outline-none p-2 rounded-full transition-all duration-300 hover:shadow-lg hover:scale-110 ${(isLoginPage || isTrackingPage) ? 'text-secondary hover:text-primary hover:bg-gray-50' : isScrolled ? 'text-secondary hover:text-primary hover:bg-gray-50' : 'text-white hover:text-secondary hover:bg-white/20'}`}
             >
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 {isMenuOpen ? (
@@ -192,9 +240,9 @@ export default function Header() {
         {/* Mobile Navigation */}
         {isMenuOpen && (
           <div className="md:hidden absolute top-full left-0 right-0 mt-4 animate-fade-in-down">
-            <div className={`backdrop-blur-md rounded-2xl px-6 py-4 shadow-2xl transition-all duration-300 bg-white/95 border border-gray-200`}>
+            <div className={`backdrop-blur-md rounded-2xl px-6 py-4 shadow-2xl transition-all duration-300 ${(isLoginPage || isTrackingPage) ? 'bg-white/95 border border-gray-200' : 'bg-white/95 border border-gray-200'}`}>
               <div className="space-y-2">
-                <Link href="/" className={`block px-4 py-3 rounded-full text-base font-medium transition-all duration-300 hover:shadow-lg hover:scale-105 text-secondary hover:text-primary hover:bg-gray-50`}>
+                <Link href="/" className={`block px-4 py-3 rounded-full text-base font-medium transition-all duration-300 hover:shadow-lg hover:scale-105 ${(isLoginPage || isTrackingPage) ? 'text-secondary hover:text-primary hover:bg-gray-50' : 'text-secondary hover:text-primary hover:bg-gray-50'}`}>
                   Beranda
                 </Link>
 
@@ -202,7 +250,7 @@ export default function Header() {
                 <div>
                   <button
                     onClick={() => isHydrated && setIsServicesDropdownOpen(!isServicesDropdownOpen)}
-                    className={`block w-full text-left px-4 py-3 rounded-full text-base font-medium transition-all duration-300 hover:shadow-lg hover:scale-105 flex items-center justify-between text-secondary hover:text-primary hover:bg-gray-50`}
+                    className={`block w-full text-left px-4 py-3 rounded-full text-base font-medium transition-all duration-300 hover:shadow-lg hover:scale-105 flex items-center justify-between ${(isLoginPage || isTrackingPage) ? 'text-secondary hover:text-primary hover:bg-gray-50' : 'text-secondary hover:text-primary hover:bg-gray-50'}`}
                   >
                     Layanan Kami
                     <svg className={`w-4 h-4 transition-transform ${isServicesDropdownOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -212,43 +260,52 @@ export default function Header() {
 
                   {isServicesDropdownOpen && (
                     <div className="ml-4 mt-2 space-y-1">
-                      <Link href="/services/product-source" className="block px-4 py-2 text-secondary hover:text-primary text-sm transition-all duration-300 hover:translate-x-2 hover:bg-gray-50 rounded-lg">
+                      <Link href="/services/product-source" className={`block px-4 py-2 text-sm transition-all duration-300 hover:translate-x-2 hover:bg-gray-50 rounded-lg ${(isLoginPage || isTrackingPage) ? 'text-secondary hover:text-primary' : 'text-secondary hover:text-primary'}`}>
                         Product Source
                       </Link>
-                      <Link href="/services/logistic" className="block px-4 py-2 text-secondary hover:text-primary text-sm transition-all duration-300 hover:translate-x-2 hover:bg-gray-50 rounded-lg">
+                      <Link href="/services/logistic" className={`block px-4 py-2 text-sm transition-all duration-300 hover:translate-x-2 hover:bg-gray-50 rounded-lg ${(isLoginPage || isTrackingPage) ? 'text-secondary hover:text-primary' : 'text-secondary hover:text-primary'}`}>
                         Logistic
                       </Link>
-                      <Link href="/services/international-freight-forward" className="block px-4 py-2 text-secondary hover:text-primary text-sm transition-all duration-300 hover:translate-x-2 hover:bg-gray-50 rounded-lg">
+                      <Link href="/services/international-freight-forward" className={`block px-4 py-2 text-sm transition-all duration-300 hover:translate-x-2 hover:bg-gray-50 rounded-lg ${(isLoginPage || isTrackingPage) ? 'text-secondary hover:text-primary' : 'text-secondary hover:text-primary'}`}>
                         International Freight Forward
                       </Link>
-                      <Link href="/services/warehouse" className="block px-4 py-2 text-secondary hover:text-primary text-sm transition-all duration-300 hover:translate-x-2 hover:bg-gray-50 rounded-lg">
+                      <Link href="/services/warehouse" className={`block px-4 py-2 text-sm transition-all duration-300 hover:translate-x-2 hover:bg-gray-50 rounded-lg ${(isLoginPage || isTrackingPage) ? 'text-secondary hover:text-primary' : 'text-secondary hover:text-primary'}`}>
                         Warehouse
                       </Link>
-                      <Link href="/services/custom-clear" className="block px-4 py-2 text-secondary hover:text-primary text-sm transition-all duration-300 hover:translate-x-2 hover:bg-gray-50 rounded-lg">
+                      <Link href="/services/custom-clear" className={`block px-4 py-2 text-sm transition-all duration-300 hover:translate-x-2 hover:bg-gray-50 rounded-lg ${(isLoginPage || isTrackingPage) ? 'text-secondary hover:text-primary' : 'text-secondary hover:text-primary'}`}>
                         Custom Clear
                       </Link>
-                      <Link href="/services/door-to-door" className="block px-4 py-2 text-secondary hover:text-primary text-sm transition-all duration-300 hover:translate-x-2 hover:bg-gray-50 rounded-lg">
+                      <Link href="/services/door-to-door" className={`block px-4 py-2 text-sm transition-all duration-300 hover:translate-x-2 hover:bg-gray-50 rounded-lg ${(isLoginPage || isTrackingPage) ? 'text-secondary hover:text-primary' : 'text-secondary hover:text-primary'}`}>
                         Door to Door Service
                       </Link>
-                      <Link href="/services/lartas-fasilitas" className="block px-4 py-2 text-secondary hover:text-primary text-sm transition-all duration-300 hover:translate-x-2 hover:bg-gray-50 rounded-lg">
+                      <Link href="/services/lartas-fasilitas" className={`block px-4 py-2 text-sm transition-all duration-300 hover:translate-x-2 hover:bg-gray-50 rounded-lg ${(isLoginPage || isTrackingPage) ? 'text-secondary hover:text-primary' : 'text-secondary hover:text-primary'}`}>
                         Lartas & Fasilitas
                       </Link>
                     </div>
                   )}
                 </div>
 
-                <Link href="/contact" className={`block px-4 py-3 rounded-full text-base font-medium transition-all duration-300 hover:shadow-lg hover:scale-105 text-secondary hover:text-primary hover:bg-gray-50`}>
+                <Link href="/contact" className={`block px-4 py-3 rounded-full text-base font-medium transition-all duration-300 hover:shadow-lg hover:scale-105 ${(isLoginPage || isTrackingPage) ? 'text-secondary hover:text-primary hover:bg-gray-50' : 'text-secondary hover:text-primary hover:bg-gray-50'}`}>
                   Hubungi Kami
                 </Link>
-                <Link href="/blog" className={`block px-4 py-3 rounded-full text-base font-medium transition-all duration-300 hover:shadow-lg hover:scale-105 text-secondary hover:text-primary hover:bg-gray-50`}>
+                <Link href="/blog" className={`block px-4 py-3 rounded-full text-base font-medium transition-all duration-300 hover:shadow-lg hover:scale-105 ${(isLoginPage || isTrackingPage) ? 'text-secondary hover:text-primary hover:bg-gray-50' : 'text-secondary hover:text-primary hover:bg-gray-50'}`}>
                   Blog
                 </Link>
-                <Link
-                    href="/blog"
-                    className="bg-gradient-to-r from-secondary to-red-600 text-white px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 hover:from-red-600 hover:to-secondary hover:shadow-lg hover:scale-105 hover:shadow-secondary/50"
+                {isTrackingPage && isAuthenticated ? (
+                  <button
+                    onClick={handleLogout}
+                    className="bg-gradient-to-r from-red-600 to-red-700 text-white px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 hover:from-red-700 hover:to-red-800 hover:shadow-lg hover:scale-105 hover:shadow-red-500/50"
                   >
+                    Logout
+                  </button>
+                ) : (
+                <Link
+                  href="/login"
+                  className="bg-gradient-to-r from-secondary to-red-600 text-white px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 hover:from-red-600 hover:to-secondary hover:shadow-lg hover:scale-105 hover:shadow-secondary/50"
+                >
                   Login
                 </Link>
+                )}
               </div>
             </div>
           </div>

@@ -1,23 +1,24 @@
 import { Metadata } from 'next'
 import MainLayout from '@/components/layouts/MainLayout'
-import ServiceDetail, { ServiceContent } from '@/components/sections/ServiceDetail'
+import dynamic from 'next/dynamic'
+import { services } from '@/lib/data/services'
+import { generateServiceMetadata } from '@/lib/utils/seo'
 
-const service: ServiceContent = {
-  key: 'warehouse',
-  title: 'Warehouse',
-  summary: 'Layanan gudang strategis untuk penyimpanan, konsolidasi, dan value-added services.',
-  heroImage: 'https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=1200&q=80',
-  highlights: ['Lokasi strategis', 'Inventory control', 'Value-added services', 'Keamanan 24/7'],
-  sections: [
-    { heading: 'Manajemen Stok', body: 'Sistem pencatatan akurat untuk meminimalkan selisih dan out-of-stock.' },
-    { heading: 'Operasional Andal', body: 'Proses inbound-outbound rapi dengan standar keselamatan kerja.' },
-  ],
-}
+// Lazy load service detail component
+const ServiceDetail = dynamic(() => import('@/components/services/ServiceDetail'), {
+  loading: () => (
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100">
+      <div className="text-center">
+        <div className="animate-spin rounded-full h-16 w-16 border-4 border-secondary/20 border-t-secondary mx-auto mb-4"></div>
+        <p className="text-gray-600 font-medium">Memuat layanan...</p>
+      </div>
+    </div>
+  )
+})
 
-export const metadata: Metadata = {
-  title: `${service.title} - Adi Pragata`,
-  description: service.summary,
-}
+const service = services.warehouse
+
+export const metadata: Metadata = generateServiceMetadata(service)
 
 export default function WarehousePage() {
   return (

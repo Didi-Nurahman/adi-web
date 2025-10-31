@@ -1,23 +1,24 @@
 import { Metadata } from 'next'
 import MainLayout from '@/components/layouts/MainLayout'
-import ServiceDetail, { ServiceContent } from '@/components/sections/ServiceDetail'
+import dynamic from 'next/dynamic'
+import { services } from '@/lib/data/services'
+import { generateServiceMetadata } from '@/lib/utils/seo'
 
-const service: ServiceContent = {
-  key: 'international-freight-forward',
-  title: 'International Freight Forward',
-  summary: 'Pengiriman internasional via laut (FCL/LCL) dan udara dengan jaringan global.',
-  heroImage: 'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=1200&q=80',
-  highlights: ['Sea & Air Freight', 'Dokumen internasional', 'Konsolidasi kargo', 'Asuransi opsional'],
-  sections: [
-    { heading: 'Jalur Fleksibel', body: 'Pilih opsi pengiriman yang paling sesuai antara biaya dan kecepatan.' },
-    { heading: 'Kepatuhan Global', body: 'Kepatuhan terhadap regulasi lintas negara untuk kelancaran clearance.' },
-  ],
-}
+// Lazy load service detail component
+const ServiceDetail = dynamic(() => import('@/components/services/ServiceDetail'), {
+  loading: () => (
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100">
+      <div className="text-center">
+        <div className="animate-spin rounded-full h-16 w-16 border-4 border-secondary/20 border-t-secondary mx-auto mb-4"></div>
+        <p className="text-gray-600 font-medium">Memuat layanan...</p>
+      </div>
+    </div>
+  )
+})
 
-export const metadata: Metadata = {
-  title: `${service.title} - Adi Pragata`,
-  description: service.summary,
-}
+const service = services['international-freight-forward']
+
+export const metadata: Metadata = generateServiceMetadata(service)
 
 export default function InternationalFreightForwardPage() {
   return (
