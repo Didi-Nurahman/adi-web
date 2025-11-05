@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import Reveal from '@/components/ui/Reveal'
@@ -231,9 +230,8 @@ export default function ContactPage() {
                       <div>
                         <h3 className="font-semibold text-primary mb-1">Alamat Kantor</h3>
                         <p className="text-gray-600">
-                          Jl. Gatot Subroto No. 88<br />
-                          Jakarta Selatan 12950<br />
-                          Indonesia
+                          Jl. Cengkareng Business City Jl. Atang Sanjaya<br />
+                          No.Lot. 5 No. 7, Benda, Tangerang City, Banten 11830
                         </p>
                       </div>
                     </div>
@@ -246,8 +244,9 @@ export default function ContactPage() {
                       </div>
                       <div>
                         <h3 className="font-semibold text-primary mb-1">Telepon</h3>
-                        <p className="text-gray-600">+62 21 5555 8888</p>
-                        <p className="text-gray-600">+62 21 5555 9999</p>
+                        <p className="text-gray-600">+62 21 - 50112196</p>
+                        <p className="text-gray-600">+62 851 6260 5797</p>
+                        <p className="text-gray-600">+62 811 8383 818</p>
                       </div>
                     </div>
 

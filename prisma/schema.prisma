@@ -7,6 +7,7 @@
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
 }
 
 datasource db {
@@ -16,6 +17,7 @@ datasource db {
 
 model User {
   id        Int      @id @default(autoincrement())
+  name      String   @default("")
   email     String   @unique
   password  String
   createdAt DateTime @default(now())

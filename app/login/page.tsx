@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Metadata } from 'next'
 import MainLayout from '@/components/layouts/MainLayout'
@@ -8,17 +8,67 @@ import MainLayout from '@/components/layouts/MainLayout'
 export default function LoginPage() {
   const router = useRouter()
   const [formData, setFormData] = useState({
+    name: '',
     email: '',
     password: ''
   })
   const [errors, setErrors] = useState({
+    name: '',
     email: '',
     password: ''
   })
+  const [isRegistering, setIsRegistering] = useState(false)
+  const [isLoading, setIsLoading] = useState(true)
+
+  // Check if user is already authenticated
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const response = await fetch('/api/auth/verify', {
+          method: 'GET',
+          credentials: 'include'
+        })
+
+        if (response.ok) {
+          // User is already logged in, redirect to tracking
+          router.push('/tracking')
+          return
+        }
+      } catch (error) {
+        console.error('Auth check failed:', error)
+      } finally {
+        setIsLoading(false)
+      }
+    }
+
+    checkAuth()
+  }, [router])
+
+  // Show loading while checking authentication
+  if (isLoading) {
+    return (
+      <MainLayout>
+        <div className="min-h-screen flex items-center justify-center">
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary"></div>
+        </div>
+      </MainLayout>
+    )
+  }
 
   const validateForm = () => {
-    const newErrors = { email: '', password: '' }
+    const newErrors = { name: '', email: '', password: '' }
     let isValid = true
+
+    if (isRegistering) {
+      // Name validation for registration
+      if (!formData.name.trim()) {
+        newErrors.name = 'Name is required'
+        isValid = false
+      } else if (formData.name.trim().length < 2) {
+        newErrors.name = 'Name must be at least 2 characters'
+        isValid = false
+      }
+    }
 
     // Email validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -47,29 +97,36 @@ export default function LoginPage() {
     e.preventDefault()
     if (validateForm()) {
       try {
-        const response = await fetch('/api/auth/login', {
+        const endpoint = isRegistering ? '/api/auth/register' : '/api/auth/login'
+        const requestData = isRegistering ? formData : { email: formData.email, password: formData.password }
+
+        const response = await fetch(endpoint, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify(formData),
+          body: JSON.stringify(requestData),
         })
 
         const data = await response.json()
 
         if (response.ok) {
-          // Token is now stored in HTTP-only cookie by the API
-          alert('Login successful!')
-          // Reset form
-          setFormData({ email: '', password: '' })
-          // Redirect to tracking page
-          router.push('/tracking')
+          alert(isRegistering ? 'Registration successful! Please login.' : 'Login successful!')
+          if (isRegistering) {
+            // Switch to login mode after successful registration
+            setIsRegistering(false)
+            setFormData({ name: '', email: formData.email, password: '' })
+          } else {
+            // Reset form and redirect for login
+            setFormData({ name: '', email: '', password: '' })
+            router.push('/tracking')
+          }
         } else {
-          alert(data.error || 'Login failed')
+          alert(data.error || (isRegistering ? 'Registration failed' : 'Login failed'))
         }
       } catch (error) {
-        console.error('Login error:', error)
-        alert('An error occurred during login')
+        console.error(isRegistering ? 'Registration error:' : 'Login error:', error)
+        alert(`An error occurred during ${isRegistering ? 'registration' : 'login'}`)
       }
     }
   }
@@ -95,14 +152,37 @@ export default function LoginPage() {
         <div className="max-w-md w-full space-y-8">
           <div>
             <h2 className="mt-6 text-center text-3xl font-extrabold text-primary">
-              Sign in to your account
+              {isRegistering ? 'Create your account' : 'Sign in to your account'}
             </h2>
             <p className="mt-2 text-center text-sm text-gray-600">
-              Access your Adi Pragata dashboard
+              {isRegistering ? 'Join Adi Pragata logistics services' : 'Access your Adi Pragata dashboard'}
             </p>
           </div>
           <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
             <div className="rounded-md shadow-sm -space-y-px">
+              {isRegistering && (
+                <div>
+                  <label htmlFor="name" className="sr-only">
+                    Full Name
+                  </label>
+                  <input
+                    id="name"
+                    name="name"
+                    type="text"
+                    autoComplete="name"
+                    required
+                    className={`appearance-none rounded-none relative block w-full px-3 py-2 border ${
+                      errors.name ? 'border-red-300' : 'border-gray-300'
+                    } placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-primary focus:border-primary focus:z-10 sm:text-sm`}
+                    placeholder="Full Name"
+                    value={formData.name}
+                    onChange={handleChange}
+                  />
+                  {errors.name && (
+                    <p className="mt-1 text-sm text-red-600">{errors.name}</p>
+                  )}
+                </div>
+              )}
               <div>
                 <label htmlFor="email" className="sr-only">
                   Email address
@@ -115,7 +195,7 @@ export default function LoginPage() {
                   required
                   className={`appearance-none rounded-none relative block w-full px-3 py-2 border ${
                     errors.email ? 'border-red-300' : 'border-gray-300'
-                  } placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-primary focus:border-primary focus:z-10 sm:text-sm`}
+                  } placeholder-gray-500 text-gray-900 ${isRegistering ? '' : 'rounded-t-md'} focus:outline-none focus:ring-primary focus:border-primary focus:z-10 sm:text-sm`}
                   placeholder="Email address"
                   value={formData.email}
                   onChange={handleChange}
@@ -172,10 +252,24 @@ export default function LoginPage() {
                 type="submit"
                 className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-secondary hover:bg-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition duration-300"
               >
-                Sign in
+                {isRegistering ? 'Create Account' : 'Sign in'}
               </button>
             </div>
           </form>
+
+          <div className="text-center">
+            <button
+              type="button"
+              onClick={() => {
+                setIsRegistering(!isRegistering)
+                setFormData({ name: '', email: '', password: '' })
+                setErrors({ name: '', email: '', password: '' })
+              }}
+              className="text-sm text-primary hover:text-secondary transition-colors"
+            >
+              {isRegistering ? 'Already have an account? Sign in' : "Don't have an account? Sign up"}
+            </button>
+          </div>
         </div>
       </div>
     </MainLayout>

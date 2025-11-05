@@ -21,7 +21,7 @@ export const services: ServiceData = {
     key: 'warehouse',
     title: 'Warehouse',
     summary: 'Sebagai perusahaan logistik yang berintegritas, kami menyediakan gudang penyimpanan dengan lokasi strategis untuk mendukung sistem operasional baik di Indonesia (Tangerang) maupun China (Yiwu). Kami juga menerima layanan packing yang aman dan labelling rapi.',
-    heroImage: 'https://images.unsplash.com/photo-1558618047-3c8c76ca7d13?auto=format&fit=crop&w=1200&q=80',
+    heroImage: 'https://images.unsplash.com/photo-1551434678-e076c223a692?auto=format&fit=crop&w=1200&q=80',
     highlights: [
       'Lokasi strategis',
       'Inventory control',

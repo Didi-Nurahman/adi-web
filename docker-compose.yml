@@ -15,6 +15,35 @@ services:
     volumes:
       - mysql_data:/var/lib/mysql
     command: --default-authentication-plugin=mysql_native_password
+    networks:
+      - adipragata_network
+
+  nextjs:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: adipragata_app
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: mysql://dbuser:dbpassword@mysql:3306/adipragata_db
+      JWT_SECRET: your-super-secret-jwt-key-change-this-in-production
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      NODE_ENV: production
+    depends_on:
+      - mysql
+    networks:
+      - adipragata_network
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.next
+    command: sh -c "npx prisma migrate deploy && npm start"
 
 volumes:
   mysql_data:
+
+networks:
+  adipragata_network:
+    driver: bridge

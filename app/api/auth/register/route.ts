@@ -6,12 +6,12 @@ const prisma = new PrismaClient()
 
 export async function POST(request: NextRequest) {
   try {
-    const { email, password } = await request.json()
+    const { name, email, password } = await request.json()
 
     // Validate input
-    if (!email || !password) {
+    if (!name || !email || !password) {
       return NextResponse.json(
-        { error: 'Email and password are required' },
+        { error: 'Name, email and password are required' },
         { status: 400 }
       )
     }
@@ -34,6 +34,7 @@ export async function POST(request: NextRequest) {
     // Create user
     const user = await prisma.user.create({
       data: {
+        name,
         email,
         password: hashedPassword
       }
@@ -44,6 +45,7 @@ export async function POST(request: NextRequest) {
       message: 'User registered successfully',
       user: {
         id: user.id,
+        name: user.name,
         email: user.email
       }
     }, { status: 201 })

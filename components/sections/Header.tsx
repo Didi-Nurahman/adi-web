@@ -1,43 +1,50 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import Link from 'next/link'
 
 export default function Header() {
   const pathname = usePathname()
+  const router = useRouter()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isServicesDropdownOpen, setIsServicesDropdownOpen] = useState(false)
   const [isHydrated, setIsHydrated] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
+  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const [userInfo, setUserInfo] = useState<{name?: string; email: string} | null>(null)
 
   // Check if we're on login page or tracking page
   const isLoginPage = pathname === '/login'
   const isTrackingPage = pathname === '/tracking'
 
-  // Check if user is authenticated (only on tracking page)
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
-
   // Fix hydration issues and ensure navbar is centered immediately
   useEffect(() => {
     setIsHydrated(true)
 
-    // Check authentication status on tracking page
-    if (isTrackingPage) {
+    // Check authentication status on all pages except login
+    if (!isLoginPage) {
       const checkAuth = async () => {
         try {
           const response = await fetch('/api/auth/verify', {
             method: 'GET',
             credentials: 'include'
           })
-          setIsAuthenticated(response.ok)
+          if (response.ok) {
+            const data = await response.json()
+            setIsAuthenticated(true)
+            setUserInfo(data.user)
+          } else {
+            setIsAuthenticated(false)
+            setUserInfo(null)
+          }
         } catch (error) {
           setIsAuthenticated(false)
         }
       }
       checkAuth()
     }
-  }, [isTrackingPage])
+  }, [isLoginPage])
 
   // Remove imperative DOM style hacks; centering handled by CSS class
 
@@ -202,7 +209,12 @@ export default function Header() {
               <Link href="/blog" className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 hover:shadow-lg hover:scale-105 ${(isLoginPage || isTrackingPage) ? 'text-secondary hover:text-primary hover:bg-gray-50' : isScrolled ? 'text-secondary hover:text-primary hover:bg-gray-50' : 'text-gray-300 hover:text-secondary hover:bg-white/20'}`}>
                 Blog
               </Link>
-              {isTrackingPage && isAuthenticated ? (
+              {isAuthenticated && (
+                <Link href="/tracking" className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 hover:shadow-lg hover:scale-105 ${(isLoginPage || isTrackingPage) ? 'text-secondary hover:text-primary hover:bg-gray-50' : isScrolled ? 'text-secondary hover:text-primary hover:bg-gray-50' : 'text-gray-300 hover:text-secondary hover:bg-white/20'}`}>
+                  Tracking
+                </Link>
+              )}
+              {isAuthenticated ? (
                 <button
                   onClick={handleLogout}
                   className="bg-gradient-to-r from-red-600 to-red-700 text-white px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 hover:from-red-700 hover:to-red-800 hover:shadow-lg hover:scale-105 hover:shadow-red-500/50"
@@ -291,7 +303,12 @@ export default function Header() {
                 <Link href="/blog" className={`block px-4 py-3 rounded-full text-base font-medium transition-all duration-300 hover:shadow-lg hover:scale-105 ${(isLoginPage || isTrackingPage) ? 'text-secondary hover:text-primary hover:bg-gray-50' : 'text-secondary hover:text-primary hover:bg-gray-50'}`}>
                   Blog
                 </Link>
-                {isTrackingPage && isAuthenticated ? (
+                {isAuthenticated && (
+                  <Link href="/tracking" className={`block px-4 py-3 rounded-full text-base font-medium transition-all duration-300 hover:shadow-lg hover:scale-105 ${(isLoginPage || isTrackingPage) ? 'text-secondary hover:text-primary hover:bg-gray-50' : 'text-secondary hover:text-primary hover:bg-gray-50'}`}>
+                    Tracking
+                  </Link>
+                )}
+                {isAuthenticated ? (
                   <button
                     onClick={handleLogout}
                     className="bg-gradient-to-r from-red-600 to-red-700 text-white px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 hover:from-red-700 hover:to-red-800 hover:shadow-lg hover:scale-105 hover:shadow-red-500/50"

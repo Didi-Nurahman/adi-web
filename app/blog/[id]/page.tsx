@@ -3,6 +3,7 @@ import MainLayout from '@/components/layouts/MainLayout'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import Image from 'next/image'
+import { blogPostData } from '@/lib/data/blog-posts'
 
 interface BlogPostPageProps {
   params: {
@@ -10,41 +11,9 @@ interface BlogPostPageProps {
   }
 }
 
-// Mock data - in real app, this would come from a CMS or database
-const blogPosts = {
-  '1': {
-    id: '1',
-    title: 'Tips Memilih Jasa Logistik yang Tepat untuk Bisnis Anda',
-    content: `
-      <p>Memilih jasa logistik yang tepat adalah kunci sukses dalam menjalankan bisnis. Dengan begitu banyak pilihan penyedia jasa logistik di pasaran, bagaimana cara memilih yang terbaik untuk kebutuhan bisnis Anda?</p>
-      
-      <h2>1. Identifikasi Kebutuhan Bisnis Anda</h2>
-      <p>Sebelum memilih jasa logistik, penting untuk memahami kebutuhan spesifik bisnis Anda. Apakah Anda memerlukan pengiriman domestik atau internasional? Berapa volume pengiriman per bulan? Apakah ada persyaratan khusus untuk handling barang?</p>
-      
-      <h2>2. Evaluasi Jaringan dan Coverage</h2>
-      <p>Pastikan penyedia jasa logistik memiliki jaringan yang luas dan dapat menjangkau area tujuan pengiriman Anda. Jaringan yang kuat akan memastikan pengiriman yang lebih cepat dan efisien.</p>
-      
-      <h2>3. Teknologi dan Tracking</h2>
-      <p>Di era digital ini, teknologi tracking real-time menjadi kebutuhan wajib. Pilih penyedia yang menawarkan sistem tracking yang akurat dan mudah diakses.</p>
-      
-      <h2>4. Reputasi dan Pengalaman</h2>
-      <p>Periksa track record dan pengalaman penyedia jasa logistik. Baca review dari klien lain dan pastikan mereka memiliki reputasi yang baik di industri.</p>
-      
-      <h2>5. Harga dan Nilai Tambah</h2>
-      <p>Harga bukan satu-satunya faktor yang harus dipertimbangkan. Lihat juga nilai tambah yang ditawarkan seperti asuransi, customer service, dan layanan tambahan lainnya.</p>
-    `,
-    excerpt: 'Panduan lengkap untuk memilih penyedia jasa logistik yang sesuai dengan kebutuhan bisnis Anda.',
-    date: '15 Desember 2024',
-    category: 'Tips & Tricks',
-    image: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-    readTime: '5 min read',
-    author: 'Admin Global Transindo'
-  }
-}
-
 export async function generateMetadata({ params }: BlogPostPageProps): Promise<Metadata> {
-  const post = blogPosts[params.id as keyof typeof blogPosts]
-  
+  const post = blogPostData[params.id as keyof typeof blogPostData]
+
   if (!post) {
     return {
       title: 'Artikel Tidak Ditemukan - Global Transindo Logistics'
@@ -58,9 +27,14 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
 }
 
 export default function BlogPostPage({ params }: BlogPostPageProps) {
-  const post = blogPosts[params.id as keyof typeof blogPosts]
+  const post = blogPostData[params.id as keyof typeof blogPostData]
 
   if (!post) {
+    notFound()
+  }
+
+  // Additional safety check - this should never happen due to notFound() above
+  if (!post.category) {
     notFound()
   }
 
@@ -103,9 +77,9 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
               />
             </div>
             
-            <div 
+            <div
               className="prose prose-lg max-w-none"
-              dangerouslySetInnerHTML={{ __html: post.content }}
+              dangerouslySetInnerHTML={{ __html: post.content || '' }}
             />
           </div>
         </article>

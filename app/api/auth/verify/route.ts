@@ -16,11 +16,22 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid token' }, { status: 401 })
     }
 
+    // Get user data from database
+    const prisma = new (await import('../../../../generated/prisma/client')).PrismaClient()
+    const user = await prisma.user.findUnique({
+      where: { id: payload.userId }
+    })
+
+    if (!user) {
+      return NextResponse.json({ error: 'User not found' }, { status: 404 })
+    }
+
     // Return user info if token is valid
     return NextResponse.json({
       user: {
-        id: payload.userId,
-        email: payload.email
+        id: user.id,
+        name: user.name,
+        email: user.email
       }
     })
   } catch (error) {

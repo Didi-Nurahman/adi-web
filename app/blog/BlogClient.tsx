@@ -7,6 +7,7 @@ import { blogPosts, categories } from '@/lib/data/blog-posts'
 
 export default function BlogClient() {
   const [isScrolled, setIsScrolled] = useState(false)
+  const [selectedCategory, setSelectedCategory] = useState('All')
 
   // Handle scroll effect for navbar color change
   useEffect(() => {
@@ -46,8 +47,9 @@ export default function BlogClient() {
             {categories.map((category) => (
               <button
                 key={category}
-                className={`px-6 py-2 rounded-full text-sm font-medium transition-colors ${
-                  category === 'All'
+                onClick={() => setSelectedCategory(category)}
+                className={`px-6 py-2 rounded-full text-sm font-medium transition-colors cursor-pointer ${
+                  selectedCategory === category
                     ? 'bg-secondary text-white'
                     : isScrolled
                     ? 'bg-white text-gray-700 hover:bg-secondary-100 border border-gray-200'
@@ -60,50 +62,52 @@ export default function BlogClient() {
           </div>
 
           {/* Featured Post */}
-          <div className="mb-16">
-            <h2 className="text-2xl font-bold text-primary mb-8">Artikel Terbaru</h2>
-            <div className="bg-white rounded-lg shadow-lg overflow-hidden">
-              <div className="md:flex">
-                <div className="md:w-1/2">
-                  <Image
-                    src={blogPosts[0].image}
-                    alt={blogPosts[0].title}
-                    width={500}
-                    height={400}
-                    className="w-full h-64 md:h-full object-cover"
-                    priority
-                  />
-                </div>
-                <div className="md:w-1/2 p-8">
-                  <div className="flex items-center mb-4">
-                    <span className="bg-secondary-100 text-secondary text-xs font-semibold px-2.5 py-0.5 rounded">
-                      {blogPosts[0].category}
-                    </span>
-                    <span className="text-gray-500 text-sm ml-4">{blogPosts[0].readTime}</span>
+          {selectedCategory === 'All' && (
+            <div className="mb-16">
+              <h2 className="text-2xl font-bold text-primary mb-8">Artikel Terbaru</h2>
+              <div className="bg-white rounded-lg shadow-lg overflow-hidden">
+                <div className="md:flex">
+                  <div className="md:w-1/2">
+                    <Image
+                      src={blogPosts[0].image}
+                      alt={blogPosts[0].title}
+                      width={500}
+                      height={400}
+                      className="w-full h-64 md:h-full object-cover"
+                      priority
+                    />
                   </div>
-                  <h3 className="text-2xl font-bold text-primary mb-4">
-                    {blogPosts[0].title}
-                  </h3>
-                  <p className="text-gray-600 mb-6 leading-relaxed">
-                    {blogPosts[0].excerpt}
-                  </p>
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-500">{blogPosts[0].date}</span>
-                    <Link
-                      href={`/blog/${blogPosts[0].id}`}
-                      className="text-secondary hover:text-primary font-semibold"
-                    >
-                      Baca Selengkapnya →
-                    </Link>
+                  <div className="md:w-1/2 p-8">
+                    <div className="flex items-center mb-4">
+                      <span className="bg-secondary-100 text-secondary text-xs font-semibold px-2.5 py-0.5 rounded">
+                        {blogPosts[0].category}
+                      </span>
+                      <span className="text-gray-500 text-sm ml-4">{blogPosts[0].readTime}</span>
+                    </div>
+                    <h3 className="text-2xl font-bold text-primary mb-4">
+                      {blogPosts[0].title}
+                    </h3>
+                    <p className="text-gray-600 mb-6 leading-relaxed">
+                      {blogPosts[0].excerpt}
+                    </p>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-gray-500">{blogPosts[0].date}</span>
+                      <Link
+                        href={`/blog/${blogPosts[0].id}`}
+                        className="text-secondary hover:text-primary font-semibold"
+                      >
+                        Baca Selengkapnya →
+                      </Link>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
+          )}
 
           {/* Blog Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {blogPosts.slice(1).map((post) => (
+            {blogPosts.filter(post => selectedCategory === 'All' || post.category === selectedCategory).slice(selectedCategory === 'All' ? 1 : 0).map((post) => (
               <article key={post.id} className="bg-white rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-shadow">
                 <Image
                   src={post.image}
